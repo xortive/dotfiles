@@ -19,6 +19,16 @@ Linux Home Manager activation package also built successfully. This validates
 the shared module's activation-script generation; it does not make Linux native
 packages authoritative.
 
+## Portable VS Code profile build
+
+The pinned `nix-vscode-extensions` input was evaluated in a generic native
+Darwin configuration. The complete toplevel closure built without activation,
+including the portable settings, keybindings, and extension manifest. The
+Home Manager release in use requires a package value for `programs.vscode`; the
+configuration therefore supplies an inert compatibility executable rather than
+the VS Code application. Native package managers remain responsible for that
+application.
+
 ## Native Darwin build
 
 After Nix was installed on the target macOS host, `nix flake check
