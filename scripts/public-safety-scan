@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Fail closed when public-only configuration contains work material or a common
+# credential shape. Run this before review as well as from the pre-push hook.
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+forbidden='cloud''flare|cf''data|gitlab\.cf''data|bitbucket\.cf''data|cf''-repos|cloud''flared|wa''rp|/'"Users/"'|/home/[[:alnum:]_.-]+'
+secret_pattern='-----BEGIN[[:space:]][A-Z[:space:]]*PRIVATE[[:space:]]KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[[:alnum:]_]{20,}|glpat-[[:alnum:]_-]{20,}|xox[baprs]-[[:alnum:]-]{10,}'
+
+fail=0
+report_matches() {
+  local label=$1
+  shift
+  if "$@"; then
+    printf 'public-safety-scan: forbidden content in %s\n' "$label" >&2
+    fail=1
+  fi
+}
+
+scan_worktree() {
+  local file
+  while IFS= read -r -d '' file; do
+    report_matches "$file" grep -I -n -E -i -- "$forbidden|$secret_pattern" "$file" || true
+    report_matches "path: $file" grep -E -i -- "$forbidden" <<<"$file" || true
+  done < <(git ls-files --cached --others --exclude-standard -z)
+}
+
+scan_revision() {
+  local revision=$1
+  # shellcheck disable=SC2016 # $1 and $2 expand in the nested Bash process.
+  report_matches "revision $revision paths" bash -c \
+    'git ls-tree -r --name-only "$1" | grep -E -i -- "$2"' _ "$revision" "$forbidden" || true
+  report_matches "revision $revision content" git grep -I -n -E -i \
+    "$forbidden|$secret_pattern" "$revision" -- || true
+}
+
+if (( $# == 0 )); then
+  scan_worktree
+else
+  for revision in "$@"; do
+    scan_revision "$revision"
+  done
+fi
+
+if (( fail != 0 )); then
+  printf '%s\n' 'public-safety-scan: refusing public publication.' >&2
+  exit 1
+fi
+printf '%s\n' 'public-safety-scan: clean'

@@ -1,0 +1,23 @@
+" Portable, low-risk Vim defaults. Plugin installation remains user-owned.
+set nocompatible
+syntax enable
+set nomodeline
+set mouse=a
+set noswapfile
+set expandtab
+set smarttab
+set shiftwidth=2
+set tabstop=2
+set autoindent
+set smartindent
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set number
+set relativenumber
+set termguicolors
+set background=dark
+let mapleader = "\<Space>"
+nnoremap <leader>w :w!<CR>
+nnoremap <CR> :noh<CR><CR>

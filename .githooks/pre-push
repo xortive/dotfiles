@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo_root=$(git rev-parse --show-toplevel)
+revisions=()
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  # A zero local SHA is a delete, which has no new content to inspect.
+  [[ "$local_sha" == 0000000000000000000000000000000000000000 ]] || revisions+=("$local_sha")
+done
+"$repo_root/scripts/public-safety-scan"
+(( ${#revisions[@]} == 0 )) || "$repo_root/scripts/public-safety-scan" "${revisions[@]}"
