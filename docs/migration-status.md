@@ -4,15 +4,14 @@
 
 The public foundation remains intentionally conservative:
 
-- flake inputs pin Nixpkgs, Home Manager, nix-darwin, and the VS Code extension
-  manifest;
+- flake inputs pin Nixpkgs, Home Manager, and nix-darwin release branches;
 - the flake exposes reusable modules and a parameterized Darwin constructor,
   without host outputs or machine identity;
 - the base has no Nix-owned developer packages;
 - the Homebrew module is enabled with empty declarations and no cleanup;
 - generic Git and shell fragments are deployed under new inactive paths only;
-- a portable VS Code settings/keybindings/extension profile is declared, but
-  activation remains blocked on target-file review and Settings Sync sign-out;
+- VS Code settings, keybindings, extensions, and runtime state remain
+  application-managed by deliberate decision.
 - agent live configuration remains deferred because its ownership is mixed or
   not yet proven immutable.
 
@@ -30,9 +29,7 @@ only through `nix flake lock` followed by review.
 | Phase 1.3 — Homebrew module and inventory capture | Complete, declaration intentionally empty | The module uses `cleanup = "none"`; package selection remains a later reviewed decision. |
 | Phase 1.4 — build and inspect Darwin activation | Complete, not switched | On the target macOS host, `nix flake check --all-systems` passed and the generic native Darwin `system.build.toplevel` closure built successfully. Its Home Manager activation derivation exists and its generated home targets have no collision with the preserved legacy inventory. |
 
-| Phase 3.1 — portable VS Code composition | Complete, not activated | `nix-vscode-extensions` is pinned and a small marketplace extension manifest plus portable settings/keybindings are declared. A native VS Code placeholder satisfies the Home Manager 24.11 API without installing the application. |
-| Phase 3.2 — VS Code Settings Sync boundary | Pending manual action | Settings Sync must be disabled and signed out for every managed profile before any activation. |
-| Phase 3.3 — native-app target verification | Pending | Inspect the target paths and conflict report against the native VS Code build before cutover. |
+| Phase 3.1–3.3 — VS Code composition | Deliberately not managed | The experimental declarative profile and extension input were removed before activation. Existing native VS Code configuration remains authoritative. |
 
 The private overlay may now compose its work-only agent and editor settings. No legacy target is approved for cutover.
 
